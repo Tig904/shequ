@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>作品上传 · MilkStudios</title>
+<style>
+  :root{
+    --bg:#0b0f1a; --bg-2:#121829; --card:#1a2238; --line:#2a3554;
+    --text:#e8ecf6; --muted:#9aa6c4; --accent:#6c8cff; --accent-2:#9d6cff;
+    --ok:#3ddc97; --err:#ff6b81;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(1200px 800px at 20% -10%,#1c2748 0%,var(--bg) 55%) fixed;
+    color:var(--text);min-height:100vh;
+  }
+  header{display:flex;align-items:center;justify-content:space-between;padding:18px 6vw;border-bottom:1px solid var(--line)}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px;text-decoration:none;color:var(--text)}
+  .logo .dot{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;font-weight:900;color:#fff}
+  nav{display:flex;gap:22px;align-items:center}
+  nav a{color:var(--muted);text-decoration:none;font-size:14px}
+  nav a.active,nav a:hover{color:var(--text)}
+  .who{font-size:13px;color:var(--muted)}
+  .who b{color:var(--accent)}
+
+  main{max-width:1080px;margin:0 auto;padding:40px 6vw 60px}
+
+  /* 登录提示 */
+  .guard{max-width:520px;margin:60px auto;background:var(--bg-2);border:1px solid var(--line);border-radius:18px;padding:34px;text-align:center;display:none}
+  .guard h2{font-size:20px;margin-bottom:10px}
+  .guard p{color:var(--muted);font-size:14px;line-height:1.8;margin-bottom:20px}
+  .guard a.btn{display:inline-block;padding:11px 26px;border-radius:11px;text-decoration:none;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2));font-size:14px}
+
+  h1{font-size:28px;margin-bottom:8px}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:26px}
+
+  .layout{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+  @media(max-width:880px){.layout{grid-template-columns:1fr}}
+
+  .card{background:var(--bg-2);border:1px solid var(--line);border-radius:18px;padding:24px}
+  .card h3{font-size:16px;margin-bottom:16px}
+
+  .drop{
+    border:2px dashed var(--line);border-radius:14px;padding:34px 18px;text-align:center;
+    cursor:pointer;transition:.2s;background:rgba(108,140,255,.04);
+  }
+  .drop:hover,.drop.over{border-color:var(--accent);background:rgba(108,140,255,.12)}
+  .drop .icon{font-size:34px;display:block;margin-bottom:10px}
+  .drop p{color:var(--text);font-size:14px}
+  .drop small{color:var(--muted);font-size:12px;display:block;margin-top:8px}
+  input[type=file]{display:none}
+
+  .field{margin-top:16px}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .field input,.field textarea{
+    width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--line);
+    background:var(--card);color:var(--text);font-size:14px;outline:none;font-family:inherit;
+  }
+  .field textarea{resize:vertical;min-height:74px}
+  .field input:focus,.field textarea:focus{border-color:var(--accent)}
+
+  .picker{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{font-size:12px;color:var(--muted);background:var(--card);border:1px solid var(--line);padding:6px 10px;border-radius:20px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .actions{margin-top:18px;display:flex;gap:10px;align-items:center}
+  .btn{border:none;border-radius:11px;padding:12px 22px;font-size:14px;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
+
+  .bar{height:6px;border-radius:4px;background:var(--card);overflow:hidden;margin-top:14px;display:none}
+  .bar > i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:.2s}
+
+  .msg{margin-top:12px;font-size:13px;min-height:18px;line-height:1.6}
+  .msg.ok{color:var(--ok)} .msg.err{color:var(--err)}
+
+  /* 作品列表 */
+  .works-head{display:flex;justify-content:space-between;align-items:center;margin:44px 0 16px}
+  .works-head h2{font-size:20px}
+  .works-head button{border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 14px;border-radius:10px;cursor:pointer;font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+  .work{background:var(--bg-2);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .thumb{height:130px;background:var(--card);display:grid;place-items:center;overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .thumb .fileicon{font-size:30px;color:var(--muted)}
+  .work .body{padding:12px 14px}
+  .work .body .t{font-size:14px;font-weight:600;word-break:break-all}
+  .work .body .d{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.6;max-height:38px;overflow:hidden}
+  .work .body .m{font-size:11px;color:var(--muted);margin-top:8px;display:flex;justify-content:space-between;gap:8px}
+  .work .body a{color:var(--accent);text-decoration:none;font-size:12px}
+  .empty{color:var(--muted);font-size:13px;padding:24px 0;text-align:center;border:1px dashed var(--line);border-radius:14px}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html"><div class="dot">M</div>MilkStudios</a>
+  <nav>
+    <a href="index.html">首页</a>
+    <a href="upload.html" class="active">作品上传</a>
+    <span class="who" id="who"></span>
+  </nav>
+</header>
+
+<main>
+  <!-- 未登录提示 -->
+  <section class="guard" id="guard">
+    <h2>需要先登录</h2>
+    <p>上传作品需要账号身份。<br>请先到首页注册或登录，再回到本页上传。</p>
+    <a class="btn" href="index.html#auth">去登录 / 注册</a>
+  </section>
+
+  <!-- 上传面板 -->
+  <section id="workspace" style="display:none">
+    <h1>作品上传</h1>
+    <p class="sub">支持图片、视频、音频、PDF、压缩包、工程文件等，单个文件上限 <span id="limit">20</span> MB。</p>
+
+    <div class="layout">
+      <div class="card">
+        <h3>选择文件</h3>
+        <div class="drop" id="drop">
+          <span class="icon">📤</span>
+          <p>把文件拖到这里，或点击选择</p>
+          <small id="dropHint">可多选，逐个上传</small>
+          <input type="file" id="fileInput" multiple>
+        </div>
+        <div class="picker" id="picker"></div>
+
+        <div class="field">
+          <label>作品名称（选填，默认取文件名）</label>
+          <input type="text" id="workName" maxlength="60" placeholder="例如：雷霆战机 3D 模型">
+        </div>
+        <div class="field">
+          <label>作品简介（选填）</label>
+          <textarea id="workDesc" maxlength="200" placeholder="简单介绍这个作品 / 文件"></textarea>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="uploadBtn" disabled>开始上传</button>
+          <button class="btn ghost" id="clearBtn">清空</button>
+        </div>
+        <div class="bar" id="bar"><i id="barFill"></i></div>
+        <div class="msg" id="msg"></div>
+      </div>
+
+      <div class="card">
+        <h3>上传说明</h3>
+        <p class="sub" style="margin:0 0 10px">
+          · 登录账号后，作品会记在你名下<br>
+          · 上传内容保存在服务器 uploads 目录<br>
+          · 图片会显示缩略图，其它文件显示图标<br>
+          · 上传后可在下方列表里预览或下载
+        </p>
+        <div class="field">
+          <label>服务器状态</label>
+          <div class="msg" id="srvMsg" style="margin:0">检测中…</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="works-head">
+      <h2>全部作品 <span id="count" style="color:var(--muted);font-size:14px"></span></h2>
+      <button id="refreshBtn">刷新列表</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" style="display:none">还没有作品，上传第一个吧。</div>
+  </section>
+</main>
+
+<script>
+  /* 与首页一致：所有请求发往 172.17.208.1:8000 */
+  const SERVER_BASE = "http://172.17.208.1:8000";
+  const MAX_MB = 20;
+
+  const state = { files: [], token: "", user: null };
+
+  function el(id){ return document.getElementById(id); }
+
+  function fmtSize(n){
+    if(!n) return "0 B";
+    if(n < 1024) return n + " B";
+    if(n < 1024*1024) return (n/1024).toFixed(1) + " KB";
+    return (n/1024/1024).toFixed(2) + " MB";
+  }
+
+  function setMsg(text, type){
+    const m = el("msg");
+    m.textContent = text || "";
+    m.className = "msg " + (type || "");
+  }
+
+  function init(){
+    state.token = localStorage.getItem("milk_token") || "";
+    try { state.user = JSON.parse(localStorage.getItem("milk_user") || "null"); } catch(e){ state.user = null; }
+
+    if(!state.token){
+      el("guard").style.display = "block";
+      el("workspace").style.display = "none";
+    }else{
+      el("guard").style.display = "none";
+      el("workspace").style.display = "block";
+      el("who").innerHTML = "已登录：" + "<b>" + ((state.user && state.user.username) || "用户") + "</b>";
+      el("limit").textContent = MAX_MB;
+      checkServer();
+      loadWorks();
+    }
+  }
+
+  async function checkServer(){
+    try{
+      const res = await fetch(SERVER_BASE + "/api/health", {cache:"no-store"});
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      const d = await res.json();
+      el("srvMsg").textContent = "在线（" + (d.service || "MilkStudios") + "）";
+      el("srvMsg").className = "msg ok";
+    }catch(e){
+      el("srvMsg").textContent = "离线，请先运行 启动服务器.bat";
+      el("srvMsg").className = "msg err";
+    }
+  }
+
+  /* 拖拽 + 选择 */
+  const drop = el("drop"), input = el("fileInput");
+  drop.addEventListener("click", () => input.click());
+  drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", e => {
+    e.preventDefault();
+    drop.classList.remove("over");
+    addFiles(e.dataTransfer.files);
+  });
+  input.addEventListener("change", () => { addFiles(input.files); input.value = ""; });
+
+  function addFiles(list){
+    for(const f of list){
+      if(f.size > MAX_MB * 1024 * 1024){
+        setMsg("「" + f.name + "」超过 " + MAX_MB + " MB，已跳过", "err");
+        continue;
+      }
+      if(state.files.some(x => x.name === f.name && x.size === f.size)) continue;
+      state.files.push(f);
+    }
+    renderPicker();
+  }
+
+  function renderPicker(){
+    const p = el("picker");
+    p.innerHTML = "";
+    state.files.forEach((f, i) => {
+      const span = document.createElement("span");
+      span.className = "chip";
+      span.textContent = f.name + " · " + fmtSize(f.size) + "  ✕";
+      span.title = "点击移除";
+      span.style.cursor = "pointer";
+      span.onclick = () => { state.files.splice(i,1); renderPicker(); };
+      p.appendChild(span);
+    });
+    el("uploadBtn").disabled = state.files.length === 0;
+  }
+
+  el("clearBtn").onclick = () => { state.files = []; renderPicker(); setMsg(""); el("workName").value=""; el("workDesc").value=""; };
+
+  function readBase64(file){
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => {
+        const s = r.result;
+        const idx = s.indexOf(",");
+        resolve(idx >= 0 ? s.slice(idx + 1) : s);
+      };
+      r.onerror = () => reject(r.error);
+      r.readAsDataURL(file);
+    });
+  }
+
+  el("uploadBtn").onclick = async () => {
+    if(!state.files.length) return;
+    const btn = el("uploadBtn");
+    btn.disabled = true;
+    el("bar").style.display = "block";
+    const name = el("workName").value.trim();
+    const desc = el("workDesc").value.trim();
+    const total = state.files.length;
+    let done = 0, failed = 0;
+
+    for(const file of state.files.slice()){
+      setMsg("正在上传 " + file.name + "（" + (done + 1) + "/" + total + "）…", "");
+      el("barFill").style.width = Math.round((done / total) * 100) + "%";
+      try{
+        const b64 = await readBase64(file);
+        const res = await fetch(SERVER_BASE + "/api/upload", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + state.token
+          },
+          body: JSON.stringify({
+            name: total === 1 && name ? name : name || file.name.replace(/\.[^.]+$/, ""),
+            desc: desc,
+            filename: file.name,
+            data: b64
+          })
+        });
+        const d = await res.json().catch(() => ({}));
+        if(!res.ok || d.ok === false) throw new Error(d.message || ("HTTP " + res.status));
+      }catch(err){
+        failed++;
+        setMsg("「" + file.name + "」上传失败：" + err.message, "err");
+      }
+      done++;
+      el("barFill").style.width = Math.round((done / total) * 100) + "%";
+    }
+
+    setTimeout(() => { el("bar").style.display = "none"; el("barFill").style.width = "0%"; }, 1200);
+    if(failed === 0){
+      setMsg("全部上传成功（" + total + " 个文件）", "ok");
+      state.files = [];
+      renderPicker();
+      el("workName").value = "";
+      el("workDesc").value = "";
+      loadWorks();
+    }else{
+      setMsg("完成，成功 " + (total - failed) + " 个，失败 " + failed + " 个", "err");
+      loadWorks();
+    }
+    btn.disabled = false;
+  };
+
+  /* 作品列表 */
+  async function loadWorks(){
+    const grid = el("grid");
+    try{
+      const res = await fetch(SERVER_BASE + "/api/works", {cache:"no-store"});
+      const d = await res.json();
+      const works = (d && d.works) || [];
+      el("count").textContent = works.length ? "（" + works.length + "）" : "";
+      el("empty").style.display = works.length ? "none" : "block";
+      grid.innerHTML = "";
+      works.slice().reverse().forEach(w => grid.appendChild(buildCard(w)));
+    }catch(e){
+      el("empty").style.display = "block";
+      el("empty").textContent = "读取作品列表失败：" + e.message;
+    }
+  }
+
+  function buildCard(w){
+    const card = document.createElement("div");
+    card.className = "work";
+
+    const thumb = document.createElement("div");
+    thumb.className = "thumb";
+    if(w.isImage){
+      const img = document.createElement("img");
+      img.src = SERVER_BASE + w.url;
+      img.alt = w.name || "作品";
+      img.loading = "lazy";
+      img.onerror = () => { thumb.innerHTML = '<span class="fileicon">🖼️</span>'; };
+      thumb.appendChild(img);
+    }else{
+      thumb.innerHTML = '<span class="fileicon">' + iconFor(w.filename || "") + '</span>';
+    }
+
+    const body = document.createElement("div");
+    body.className = "body";
+    const t = document.createElement("div"); t.className = "t"; t.textContent = w.name || "未命名";
+    const d = document.createElement("div"); d.className = "d"; d.textContent = w.desc || "";
+    if(!w.desc) d.style.display = "none";
+    const m = document.createElement("div"); m.className = "m";
+    const left = document.createElement("span"); left.textContent = fmtSize(w.size) + " · " + (w.owner || "-");
+    const a = document.createElement("a");
+    a.href = SERVER_BASE + w.url; a.target = "_blank"; a.textContent = "打开/下载";
+    m.appendChild(left); m.appendChild(a);
+
+    body.appendChild(t); body.appendChild(d); body.appendChild(m);
+    card.appendChild(thumb); card.appendChild(body);
+    return card;
+  }
+
+  function iconFor(name){
+    const ext = (name.split(".").pop() || "").toLowerCase();
+    if(["mp4","webm","mov","avi","mkv"].includes(ext)) return "🎬";
+    if(["mp3","wav","flac","ogg","m4a"].includes(ext)) return "🎵";
+    if(["pdf"].includes(ext)) return "📕";
+    if(["zip","rar","7z","tar","gz"].includes(ext)) return "🗜️";
+    if(["psd","blend","fbx","obj","stl","max"].includes(ext)) return "🧩";
+    if(["html","css","js","py","ps1","json","txt","md"].includes(ext)) return "📄";
+    return "📦";
+  }
+
+  el("refreshBtn").onclick = loadWorks;
+  init();
+</script>
+</body>
+</html>

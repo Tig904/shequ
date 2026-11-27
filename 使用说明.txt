@@ -1,0 +1,54 @@
+MilkStudios 官网 + 后端服务
+======================================
+
+文件说明
+  index.html       首页（注册 / 登录 / 账号面板）
+  upload.html      作品上传页（独立页面，可上传文件/作品）
+  server.ps1       后端服务（Windows 自带 PowerShell，无需安装 Python / Node）
+  启动服务器.bat   双击即启动（调用 server.ps1）
+  users.json       账号数据（首次注册后自动生成）
+  works.json       作品记录（首次上传后自动生成）
+  uploads\         上传的文件存放目录（自动创建）
+  access.log       注册 / 登录 / 上传日志（自动生成）
+
+
+使用方法
+1. 双击「启动服务器.bat」，出现“服务已启动”即成功，窗口不要关。
+
+2. 浏览器自动打开首页 http://172.17.208.1:8000
+   上传页：http://172.17.208.1:8000/upload.html
+
+3. 首页先注册 → 登录 → 打开上传页 → 拖文件进去 → 开始上传。
+
+
+上传说明
+- 必须先登录（上传接口校验 Token），未登录进入上传页会提示去登录。
+- 单个文件上限 20 MB；支持图片、视频、音频、PDF、压缩包、PSD / Blend 等。
+- 图片在列表里显示缩略图，其它文件显示类型图标，点“打开/下载”可预览或下载。
+- 文件真实存在 uploads\ 目录，文件名会改成 f_xxxx.ext，避免重名与特殊字符。
+- 目前不支持删除作品（需要的话可以再加）。
+
+
+接口
+  GET  /api/health      健康检查
+  GET  /api/works       作品列表
+  GET  /uploads/<文件>  预览 / 下载已上传文件
+  POST /api/register    注册  { "username": "...", "email": "...", "password": "..." }
+  POST /api/login       登录  { "account": "用户名或邮箱", "password": "..." }
+  POST /api/upload      上传  { "name": "...", "desc": "...", "filename": "...", "data": "base64" }
+                        需请求头 Authorization: Bearer <登录返回的 token>
+
+
+其它
+- 端口 8000。被占用时改 server.ps1 顶部的 $Port，两个 html 里的 SERVER_PORT 也要改。
+- 密码不明文保存，SHA-256 + 每用户随机盐。
+- 首次启动 Windows 可能弹防火墙提示，请选择“允许访问”，否则虚拟机 / 局域网
+  里的机器访问不到 172.17.208.1:8000。
+- 172.17.208.1 是本机 Hyper-V「Default Switch」虚拟网卡地址。
+
+
+常见问题
+- 窗口一闪而过 / 提示找不到命令：右键 bat → 属性 → 勾选“解除锁定”，再双击。
+- 浏览器显示“服务器离线”：服务没起来，看命令行窗口里的报错。
+- 上传失败提示“请先登录”：localStorage 里的 token 失效，回首页重新登录。
+- 上传大文件失败：超过 20 MB 限制，或请求体超过 32 MB 被服务端拦住。

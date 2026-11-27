@@ -1,0 +1,13 @@
+[
+    {
+        "id":  "u_101499725c6c",
+        "username":  "123",
+        "email":  "70073086@qq.com",
+        "salt":  "109d92916a1c4688a33b0578cf2b9d1c",
+        "password_hash":  "590f3680abf4af45a5701889567b9538c5e0ea7f14e780841e10c40359f5981b",
+        "created_at":  "2026-11-27T21:38:48.5997405+08:00",
+        "tokens":  [
+                       "tk_5eaff4ed3bdd44dab2dee6b9cc7c5fe0"
+                   ]
+    }
+]

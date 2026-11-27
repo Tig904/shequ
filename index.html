@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MilkStudios · 官网</title>
+<style>
+  :root{
+    --bg:#0b0f1a;
+    --bg-2:#121829;
+    --card:#1a2238;
+    --line:#2a3554;
+    --text:#e8ecf6;
+    --muted:#9aa6c4;
+    --accent:#6c8cff;
+    --accent-2:#9d6cff;
+    --ok:#3ddc97;
+    --err:#ff6b81;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(1200px 800px at 20% -10%,#1c2748 0%,var(--bg) 55%) fixed;
+    color:var(--text);min-height:100vh;
+  }
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:20px 6vw;border-bottom:1px solid var(--line);
+    backdrop-filter:blur(8px);
+  }
+  .logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;letter-spacing:.5px}
+  .logo .dot{
+    width:32px;height:32px;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:grid;place-items:center;font-weight:900;color:#fff;
+  }
+  nav{display:flex;gap:24px}
+  nav a{color:var(--muted);text-decoration:none;font-size:14px}
+  nav a:hover{color:var(--text)}
+  .nav-actions{display:flex;gap:10px}
+  .btn{
+    border:1px solid var(--line);background:var(--card);color:var(--text);
+    padding:9px 18px;border-radius:10px;cursor:pointer;font-size:14px;transition:.2s;
+  }
+  .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));border:none}
+  .btn:hover{transform:translateY(-1px)}
+
+  main{max-width:1100px;margin:0 auto;padding:60px 6vw}
+  .hero{text-align:center;margin-bottom:50px}
+  .hero h1{font-size:42px;line-height:1.2;margin-bottom:16px}
+  .hero h1 span{background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);max-width:560px;margin:0 auto;font-size:16px}
+
+  .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin:40px 0}
+  .feature{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .feature h3{font-size:16px;margin-bottom:8px}
+  .feature p{color:var(--muted);font-size:13px;line-height:1.7}
+
+  .auth-wrap{max-width:420px;margin:0 auto;background:var(--bg-2);border:1px solid var(--line);border-radius:20px;padding:32px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .tabs{display:flex;background:var(--card);border-radius:12px;padding:4px;margin-bottom:24px}
+  .tabs button{flex:1;border:none;background:transparent;color:var(--muted);padding:10px;border-radius:9px;cursor:pointer;font-size:14px}
+  .tabs button.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .field input{
+    width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);
+    background:var(--card);color:var(--text);font-size:14px;outline:none;
+  }
+  .field input:focus{border-color:var(--accent)}
+  .auth-submit{width:100%;margin-top:8px;padding:13px;border-radius:12px;border:none;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+  .auth-submit:disabled{opacity:.6;cursor:not-allowed}
+  .msg{margin-top:14px;font-size:13px;min-height:18px;text-align:center;line-height:1.6}
+  .msg.ok{color:var(--ok)}
+  .msg.err{color:var(--err)}
+  .server-info{margin-top:18px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;font-size:12px;color:var(--muted);line-height:1.7}
+  .server-info code{color:var(--accent)}
+  .server-state{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:12px}
+  .server-state i{width:8px;height:8px;border-radius:50%;background:#888;display:inline-block}
+  .server-state i.on{background:var(--ok)}
+  .server-state i.off{background:var(--err)}
+
+  /* 会员面板 */
+  .panel{max-width:420px;margin:0 auto;background:var(--bg-2);border:1px solid var(--line);border-radius:20px;padding:32px;display:none}
+  .panel h2{font-size:20px;margin-bottom:6px}
+  .panel p{color:var(--muted);font-size:13px;margin-bottom:20px}
+  .panel .row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .panel .row span:first-child{color:var(--muted)}
+  .logout{width:100%;margin-top:20px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 0;border-top:1px solid var(--line);margin-top:60px}
+
+  @media(max-width:640px){
+    nav{display:none}
+    .hero h1{font-size:30px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="dot">M</div>MilkStudios</div>
+  <nav>
+    <a href="#home">首页</a>
+    <a href="#features">作品</a>
+    <a href="upload.html">作品上传</a>
+    <a href="#auth">账号</a>
+  </nav>
+  <div class="nav-actions">
+    <button class="btn" onclick="switchTab('login')">登录</button>
+    <button class="btn primary" onclick="switchTab('register')">注册</button>
+  </div>
+</header>
+
+<main id="home">
+  <section class="hero">
+    <h1>欢迎来到 <span>MilkStudios</span></h1>
+    <p>专注于创意开发、动画制作与跨平台工具研发。创建你的账号，加入我们的创作社区。</p>
+  </section>
+
+  <section class="features" id="features">
+    <div class="feature"><h3>🎨 创意设计</h3><p>视觉、动画与交互原型，从概念到成品一站式落地。</p></div>
+    <div class="feature"><h3>⚙️ 工具开发</h3><p>跨平台桌面、Web 与移动端工具，脚本自动化与定制化。</p></div>
+    <div class="feature"><h3>🌐 服务器部署</h3><p>本地与云端服务搭建，账号体系与接口对接。</p></div>
+    <div class="feature"><h3>🤝 社区协作</h3><p>注册后即可参与项目讨论、获取更新与专属资源。</p></div>
+  </section>
+
+  <!-- ===== 认证区 ===== -->
+  <section class="auth-wrap" id="auth">
+    <div class="tabs">
+      <button id="tab-login" class="active" onclick="switchTab('login')">登录</button>
+      <button id="tab-register" onclick="switchTab('register')">注册</button>
+    </div>
+
+    <form id="login-form" onsubmit="return submitAuth(event,'login')">
+      <div class="field">
+        <label>用户名 / 邮箱</label>
+        <input type="text" id="login-account" required placeholder="请输入账号">
+      </div>
+      <div class="field">
+        <label>密码</label>
+        <input type="password" id="login-password" required placeholder="请输入密码">
+      </div>
+      <button type="submit" class="auth-submit" id="login-btn">登录</button>
+      <div class="msg" id="login-msg"></div>
+    </form>
+
+    <form id="register-form" style="display:none" onsubmit="return submitAuth(event,'register')">
+      <div class="field">
+        <label>用户名</label>
+        <input type="text" id="reg-username" required minlength="2" placeholder="设置用户名（2-32 字符）">
+      </div>
+      <div class="field">
+        <label>邮箱</label>
+        <input type="email" id="reg-email" required placeholder="example@mail.com">
+      </div>
+      <div class="field">
+        <label>密码</label>
+        <input type="password" id="reg-password" required minlength="6" placeholder="至少 6 位密码">
+      </div>
+      <div class="field">
+        <label>确认密码</label>
+        <input type="password" id="reg-password2" required minlength="6" placeholder="再次输入密码">
+      </div>
+      <button type="submit" class="auth-submit" id="reg-btn">注册</button>
+      <div class="msg" id="reg-msg"></div>
+    </form>
+
+    <div class="server-info">
+      <div class="server-state"><i id="srv-dot"></i><span id="srv-text">正在检测服务器状态…</span></div>
+      数据将提交至服务器：<code id="srv-url">http://172.17.208.1:8000</code><br>
+      登录接口：<code>/api/login</code>　注册接口：<code>/api/register</code>
+    </div>
+  </section>
+
+  <!-- ===== 会员区 ===== -->
+  <section class="panel" id="panel">
+    <h2>已登录</h2>
+    <p>欢迎回来，这是你的账号信息。</p>
+    <div class="row"><span>用户名</span><span id="p-username">—</span></div>
+    <div class="row"><span>邮箱</span><span id="p-email">—</span></div>
+    <div class="row"><span>用户 ID</span><span id="p-id">—</span></div>
+    <div class="row"><span>Token</span><span id="p-token" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</span></div>
+    <a href="upload.html" style="display:block;text-align:center;margin-top:18px;padding:11px;border-radius:10px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#6c8cff,#9d6cff);font-size:14px">去上传作品 →</a>
+    <button class="logout" onclick="logout()">退出登录</button>
+  </section>
+</main>
+
+<footer>© 2026 MilkStudios · All Rights Reserved.</footer>
+
+<script>
+  /* ===== 服务器地址：登录/注册数据全部发往 172.17.208.1 ===== */
+  const SERVER_HOST = "172.17.208.1";
+  const SERVER_PORT = 8000;
+  const SERVER_BASE = "http://" + SERVER_HOST + ":" + SERVER_PORT;
+
+  document.getElementById("srv-url").textContent = SERVER_BASE;
+
+  function switchTab(mode){
+    const loginForm = document.getElementById("login-form");
+    const regForm   = document.getElementById("register-form");
+    const tabL = document.getElementById("tab-login");
+    const tabR = document.getElementById("tab-register");
+    if(mode === "login"){
+      loginForm.style.display = "";
+      regForm.style.display = "none";
+      tabL.classList.add("active"); tabR.classList.remove("active");
+    }else{
+      loginForm.style.display = "none";
+      regForm.style.display = "";
+      tabR.classList.add("active"); tabL.classList.remove("active");
+    }
+    document.getElementById("panel").style.display = "none";
+    document.getElementById("auth").style.display = "";
+  }
+
+  function setMsg(id, text, type){
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = "msg " + (type || "");
+  }
+
+  async function submitAuth(e, mode){
+    e.preventDefault();
+    const btn = document.getElementById(mode === "login" ? "login-btn" : "reg-btn");
+    const msgId = mode === "login" ? "login-msg" : "reg-msg";
+    btn.disabled = true;
+    setMsg(msgId, "正在提交…", "");
+
+    let payload, endpoint;
+    if(mode === "login"){
+      payload = {
+        account: document.getElementById("login-account").value.trim(),
+        password: document.getElementById("login-password").value
+      };
+      endpoint = "/api/login";
+    }else{
+      const p1 = document.getElementById("reg-password").value;
+      const p2 = document.getElementById("reg-password2").value;
+      if(p1 !== p2){ setMsg(msgId, "两次输入的密码不一致", "err"); btn.disabled = false; return false; }
+      payload = {
+        username: document.getElementById("reg-username").value.trim(),
+        email: document.getElementById("reg-email").value.trim(),
+        password: p1
+      };
+      endpoint = "/api/register";
+    }
+
+    try{
+      const res = await fetch(SERVER_BASE + endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if(res.ok && data.ok !== false){
+        setMsg(msgId, data.message || "操作成功", "ok");
+        if(mode === "register"){
+          document.getElementById("login-account").value = payload.username;
+          setTimeout(() => switchTab("login"), 800);
+        }else{
+          showPanel(data);
+        }
+        markServer(true);
+      }else{
+        setMsg(msgId, data.message || ("请求失败（HTTP " + res.status + "）"), "err");
+        markServer(true);
+      }
+    }catch(err){
+      setMsg(msgId, "无法连接服务器 " + SERVER_BASE + "，请确认 server.py 已启动", "err");
+      markServer(false);
+    }finally{
+      btn.disabled = false;
+    }
+    return false;
+  }
+
+  function showPanel(data){
+    const user = data.user || {};
+    document.getElementById("p-username").textContent = user.username || "—";
+    document.getElementById("p-email").textContent = user.email || "—";
+    document.getElementById("p-id").textContent = user.id || "—";
+    document.getElementById("p-token").textContent = data.token || "—";
+    localStorage.setItem("milk_token", data.token || "");
+    localStorage.setItem("milk_user", JSON.stringify(user));
+    document.getElementById("auth").style.display = "none";
+    document.getElementById("panel").style.display = "";
+  }
+
+  function logout(){
+    localStorage.removeItem("milk_token");
+    localStorage.removeItem("milk_user");
+    document.getElementById("panel").style.display = "none";
+    document.getElementById("auth").style.display = "";
+    setMsg("login-msg", "已退出登录", "");
+  }
+
+  function markServer(online){
+    const dot = document.getElementById("srv-dot");
+    const txt = document.getElementById("srv-text");
+    dot.className = online ? "on" : "off";
+    txt.textContent = online ? "服务器已连接（在线）" : "服务器离线，未检测到服务";
+  }
+
+  async function pingServer(){
+    try{
+      const res = await fetch(SERVER_BASE + "/api/health", { cache: "no-store" });
+      markServer(res.ok);
+      if(!res.ok) throw 0;
+      const saved = localStorage.getItem("milk_user");
+      if(saved && localStorage.getItem("milk_token")){
+        const user = JSON.parse(saved);
+        document.getElementById("p-username").textContent = user.username || "—";
+        document.getElementById("p-email").textContent = user.email || "—";
+        document.getElementById("p-id").textContent = user.id || "—";
+        document.getElementById("p-token").textContent = localStorage.getItem("milk_token");
+        document.getElementById("auth").style.display = "none";
+        document.getElementById("panel").style.display = "";
+      }
+    }catch(e){
+      markServer(false);
+    }
+  }
+  pingServer();
+  /* 每 15 秒只刷新在线状态，不重复渲染面板 */
+  setInterval(async function(){
+    try{
+      const res = await fetch(SERVER_BASE + "/api/health", { cache: "no-store" });
+      markServer(res.ok);
+    }catch(e){
+      markServer(false);
+    }
+  }, 15000);
+</script>
+</body>
+</html>
